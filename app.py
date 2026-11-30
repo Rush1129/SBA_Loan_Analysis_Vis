@@ -9,6 +9,9 @@ import data as D
 import theme  # noqa: F401  (registers the Plotly template)
 from pages import borrowers, explorer, geography, lenders, loans, overview, risk
 
+# Set to True to show the Risk explorer tab again (hidden for now).
+SHOW_RISK_EXPLORER = True
+
 # (path, tab label, module). The divider in the tab bar sits before the first tool page.
 PAGES = [
     ("/", "Overview", overview),
@@ -16,13 +19,13 @@ PAGES = [
     ("/loans", "Loans", loans),
     ("/lenders", "Lenders", lenders),
     ("/borrowers", "Borrowers", borrowers),
-    ("/risk", "Risk explorer", risk),
+    *([("/risk", "Risk explorer", risk)] if SHOW_RISK_EXPLORER else []),
     ("/data", "Data", explorer),
 ]
-TOOLS_START = "/risk"
+TOOLS_START = "/risk" if SHOW_RISK_EXPLORER else "/data"
 
 app = Dash(
-    __name__, title="SBA Loan Risk Atlas", suppress_callback_exceptions=True,
+    __name__, title="SBA Loan Analysis", suppress_callback_exceptions=True,
     external_stylesheets=["https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700"
                           "&family=Geist+Mono:wght@400;500&display=swap"],
 )
@@ -38,7 +41,7 @@ def topbar():
         html.Div(className="brand", children=[
             html.Div(className="brand-mark", children=[html.Span(), html.Span(), html.Span()]),
             html.Div([html.Div("Risk Atlas", className="brand-name"),
-                      html.Div("SBA 7(a) loans", className="brand-sub")]),
+                      html.Div("SBA Loan Analysis", className="brand-sub")]),
         ]),
         html.Div(className="topbar-meta", children=[
             html.Span(className="pill pill-data", children=[

@@ -8,15 +8,19 @@ from __future__ import annotations
 import json
 from functools import lru_cache
 from pathlib import Path
+import tempfile
 
 import numpy as np
 import pandas as pd
 
 BASE = Path(__file__).resolve().parent
-CSV_PATH = BASE / "cleaned_SBA.csv"
-CACHE_PATH = BASE / "sba_cache.parquet"
+CACHE_DIR = Path(tempfile.gettempdir()) / "sba_loan_cache"
+CACHE_DIR.mkdir(parents=True, exist_ok=True)
+
+CSV_PATH = CACHE_DIR / "cleaned_SBA.csv"
+CACHE_PATH = CACHE_DIR / "sba_cache.parquet"
 CACHE_VERSION = "6"
-MISSING_PATH = BASE / "sba_missing.json"
+MISSING_PATH = CACHE_DIR / "sba_missing.json"
 
 # ----------------------------------------------------------------------------
 # Labels and band definitions

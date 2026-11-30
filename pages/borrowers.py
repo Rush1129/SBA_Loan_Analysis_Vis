@@ -40,7 +40,8 @@ def layout():
                        note="Before 2002 most loans have no urban/rural code, so the comparison starts in the 1990s."),
             chart_card("bo-age", "…", "Charge-off rate by era, new vs existing businesses", height=320,
                        controls=legend_keys([("New", "count"), ("Existing", "amber")])),
-            chart_card("bo-emp", "…", "Charge-off rate by number of employees at approval", height=320),
+            chart_card("bo-emp", "…", "Charge-off rate by number of employees at approval (firms with 1 or more)",
+                       height=320),
         ]),
         html.Div(className="grid grid-1", children=[
             chart_card("bo-tree", "…", "Box area = principal charged off · colour = industry charge-off rate vs average",
@@ -127,6 +128,7 @@ def update(filters, min_n=DEFAULT_MIN):
                  if abs(gap) < 2 else f"New businesses failed {'more' if gap > 0 else 'less'} often ({new:.1%} vs {old:.1%})")
 
     eb = D.rate_by(d, "EmpBand", min_n=100)
+    eb = eb[eb["EmpBand"].astype(str) != "0"]  # 0 employees is often unrecorded data, so it is not shown
     emp = risk_bars(eb, "EmpBand", base)
     emp.update_xaxes(title_text="Employees")
     if len(eb) >= 2:

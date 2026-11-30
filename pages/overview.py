@@ -16,7 +16,7 @@ YEAR_TICKS = dict(tick0=1988, dtick=4)
 def layout():
     return html.Div([
         page_header(
-            f"Overview · SBA 7(a) loans, FY{D.YEAR_MIN}–{D.YEAR_MAX}",
+            f"Overview · SBA loans, FY{D.YEAR_MIN}–{D.YEAR_MAX}",
             "One in five SBA loans failed, and most of the losses came from four boom years",
             "Every loan in the dataset was either paid in full or charged off. Teal marks repaid loans, rose marks "
             "charged-off loans and slate marks dollars lent.",
