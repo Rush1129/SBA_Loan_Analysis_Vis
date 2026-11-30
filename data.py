@@ -14,12 +14,17 @@ import numpy as np
 import pandas as pd
 
 BASE = Path(__file__).resolve().parent
+
+# Original dataset: read-only deployment directory
+CSV_PATH = BASE / "cleaned_SBA.csv"
+
+# Generated cache: writable temporary directory
 CACHE_DIR = Path(tempfile.gettempdir()) / "sba_loan_cache"
 CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
-CSV_PATH = CACHE_DIR / "cleaned_SBA.csv"
 CACHE_PATH = CACHE_DIR / "sba_cache.parquet"
-CACHE_VERSION = "6"
+CACHE_VERSION = "7"
+CACHE_VERSION_PATH = CACHE_DIR / ".cache_version"
 MISSING_PATH = CACHE_DIR / "sba_missing.json"
 
 # ----------------------------------------------------------------------------
@@ -154,13 +159,32 @@ def pretty_lender(name: str) -> str:
         s = s.replace(a, b)
     return s.strip(" ,")
 
-
 def _build_cache() -> pd.DataFrame:
-    df = pd.read_csv(CSV_PATH, low_memory=False)
-    miss = df.isna().sum()
-    MISSING_PATH.write_text(json.dumps({"rows": len(df), "missing": {k: int(v) for k, v in miss.items() if v}}))
-    df = df[df["ApprovalFY"] >= 1987].copy()  # one stray 1984 record
 
+    if not CSV_PATH.exists():
+        raise FileNotFoundError(
+            f"Dataset not found: {CSV_PATH}. "
+            "Ensure cleaned_SBA.csv is included in your deployment."
+        )
+
+    df = pd.read_csv(CSV_PATH, low_memory=False)
+
+    miss = df.isna().sum()
+
+    MISSING_PATH.write_text(
+        json.dumps({
+            "rows": len(df),
+            "missing": {
+                k: int(v)
+                for k, v in miss.items()
+                if v
+            }
+        })
+    )
+
+    df = df[df["ApprovalFY"] >= 1987].copy()
+
+ 
     df["Outcome"] = np.where(df["Default"] == 1, "Charged Off", "Paid in Full")
     df["Industry"] = df["Industry"].map(INDUSTRY_LABELS).fillna(df["Industry"])
     df["BizType"] = np.where(df["NewExist"] == 2, "New", "Existing")
@@ -203,26 +227,34 @@ def _build_cache() -> pd.DataFrame:
     df["TermFine"] = df["TermFine"].astype(str).astype("category")
     for col in ["Name", "City", "Bank"]:
         df[col] = df[col].astype("string")
+ 
     df = df.reset_index(drop=True)
+
     df.to_parquet(CACHE_PATH, index=False)
-    (BASE / ".cache_version").write_text(CACHE_VERSION)
+
+    # Store cache version in writable directory
+    CACHE_VERSION_PATH.write_text(CACHE_VERSION)
+
     return df
 
 
 def load() -> pd.DataFrame:
-    version_file = BASE / ".cache_version"
+
     fresh = (
         CACHE_PATH.exists()
-        and version_file.exists()
-        and version_file.read_text().strip() == CACHE_VERSION
+        and CACHE_VERSION_PATH.exists()
+        and CACHE_VERSION_PATH.read_text().strip() == CACHE_VERSION
+        and CSV_PATH.exists()
         and CACHE_PATH.stat().st_mtime >= CSV_PATH.stat().st_mtime
         and MISSING_PATH.exists()
     )
-    if fresh:
-        return pd.read_parquet(CACHE_PATH)
-    print("Building Parquet cache from cleaned_SBA.csv (first run only)...")
-    return _build_cache()
 
+    if fresh:
+        print("Loading cached Parquet data...")
+        return pd.read_parquet(CACHE_PATH)
+
+    print("Building Parquet cache from cleaned_SBA.csv...")
+    return _build_cache()
 
 DF = load()
 N_ALL = len(DF)
