@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "app.py": {
+      "excludeFiles": "{sba_cache.parquet,sba_missing.json,*.md,*.ipynb}"
+    }
+  }
+}
