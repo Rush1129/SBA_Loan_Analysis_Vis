@@ -1,9 +1,11 @@
-"""Data Explorer — server-side paged table, summary statistics and CSV download."""
+"""Data Explorer — server-side paged table, summary statistics and CSV download.
+
+Table colours are CSS variables (style.css) so the tables follow the light/dark theme."""
 from dash import Input, Output, State, callback, dash_table, dcc, html
 
 import data as D
 from components import kpi, num, page_header, pct, seg
-from theme import FONT, INK, LINE, PAGE, RISK_INK, SAFE, SUBTLE
+from theme import FONT
 
 PAGE_SIZE = 15
 DOWNLOAD_CAP = 100_000
@@ -35,18 +37,18 @@ def layout():
                 sort_action="custom", sort_mode="single", sort_by=[],
                 style_as_list_view=True,
                 style_table={"overflowX": "auto"},
-                style_header={"backgroundColor": PAGE, "color": INK, "fontWeight": 600, "fontFamily": FONT,
-                              "border": "none", "borderBottom": f"1px solid {LINE}", "padding": "10px 12px"},
-                style_cell={"backgroundColor": "#FFFFFF", "color": INK, "border": "none",
-                            "borderBottom": "1px solid #EEF0F3", "fontFamily": FONT,
+                style_header={"backgroundColor": "var(--page)", "color": "var(--ink)", "fontWeight": 600, "fontFamily": FONT,
+                              "border": "none", "borderBottom": "1px solid var(--line)", "padding": "10px 12px"},
+                style_cell={"backgroundColor": "var(--surface)", "color": "var(--ink)", "border": "none",
+                            "borderBottom": "1px solid var(--line-soft)", "fontFamily": FONT,
                             "fontSize": 13, "padding": "9px 12px", "textAlign": "left",
                             "maxWidth": 260, "overflow": "hidden", "textOverflow": "ellipsis",
                             "fontVariantNumeric": "tabular-nums"},
                 style_data_conditional=[
-                    {"if": {"filter_query": '{Outcome} = "Charged Off"', "column_id": "Outcome"}, "color": RISK_INK, "fontWeight": 600},
-                    {"if": {"filter_query": '{Outcome} = "Paid in Full"', "column_id": "Outcome"}, "color": SAFE, "fontWeight": 600},
-                    {"if": {"row_index": "odd"}, "backgroundColor": "#FAFBFC"},
-                    {"if": {"state": "active"}, "backgroundColor": SUBTLE, "border": f"1px solid {INK}"},
+                    {"if": {"filter_query": '{Outcome} = "Charged Off"', "column_id": "Outcome"}, "color": "var(--risk-ink)", "fontWeight": 600},
+                    {"if": {"filter_query": '{Outcome} = "Paid in Full"', "column_id": "Outcome"}, "color": "var(--safe)", "fontWeight": 600},
+                    {"if": {"row_index": "odd"}, "backgroundColor": "var(--row-alt)"},
+                    {"if": {"state": "active"}, "backgroundColor": "var(--subtle)", "border": "1px solid var(--ink)"},
                 ],
             ),
         ]),
@@ -77,9 +79,9 @@ def _mini_table(df):
     return dash_table.DataTable(
         data=df.to_dict("records"), columns=[{"name": c, "id": c} for c in df.columns],
         style_as_list_view=True,
-        style_header={"backgroundColor": PAGE, "color": INK, "fontWeight": 600, "border": "none",
-                      "borderBottom": f"1px solid {LINE}", "fontFamily": FONT},
-        style_cell={"backgroundColor": "#FFFFFF", "color": INK, "border": "none", "borderBottom": "1px solid #EEF0F3",
+        style_header={"backgroundColor": "var(--page)", "color": "var(--ink)", "fontWeight": 600, "border": "none",
+                      "borderBottom": "1px solid var(--line)", "fontFamily": FONT},
+        style_cell={"backgroundColor": "var(--surface)", "color": "var(--ink)", "border": "none", "borderBottom": "1px solid var(--line-soft)",
                     "fontFamily": FONT, "fontSize": 12.5, "padding": "7px 10px",
                     "textAlign": "right", "fontVariantNumeric": "tabular-nums", "whiteSpace": "normal"},
         style_cell_conditional=[{"if": {"column_id": "Column"}, "textAlign": "left"}],

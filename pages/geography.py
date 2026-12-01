@@ -9,7 +9,8 @@ from dash import Input, Output, State, callback, dcc, html, no_update
 import data as D
 from charts import risk_bars
 from components import chart_card, insight, kpi, legend_keys, money, num, page_header, pct, seg
-from theme import (AXIS, COUNT, COUNT_SCALE, FONT, INK, LOSS_SCALE, MONEY_SCALE, MUTED, NEUTRAL, RISK,
+from theme import (AXIS, COUNT, COUNT_SCALE, FONT, INK, LINE_SOFT, LOSS_SCALE, MAP_FADE, MONEY_SCALE, MUTED,
+                   NEUTRAL, RISK,
                    RISK_SCALE, SAFE, SURFACE, TEXT_2, boom_band, empty_fig, line_area, rgba, risk_colorbar, risk_colors,
                    risk_pos, mix, style_timeseries, text_on)
 
@@ -17,7 +18,6 @@ MIN_OPTIONS = (1000, 5000, 10000, 20000)
 DEFAULT_MIN = MIN_OPTIONS[0]
 NATIONAL = D.BASE_RATE
 YEAR_TICKS = dict(tick0=1988, dtick=4)
-FADE = 0.8  # unselected states: their colour blended 80% toward white (looks like ~20% opacity)
 # Tiny north-eastern states are too small to hold their code, so it sits in a column in the
 # Atlantic with a leader line: state -> (centroid lon, lat, label lon, lat). Centroids are the ones
 # Plotly uses for its USA-states map; label longitudes step west so the column stays vertical
@@ -161,7 +161,7 @@ def _map(metric, state, min_n):
     if (~keep).any():
         mp.add_choropleth(
             locations=s["State"][~keep], z=zv_all[~keep], zmin=zr[0], zmax=zr[1], locationmode="USA-states",
-            colorscale=[[p_, mix(c_, SURFACE, FADE)] for p_, c_ in cs], showscale=False,
+            colorscale=[[p_, mix(c_, SURFACE, MAP_FADE)] for p_, c_ in cs], showscale=False,
             marker_line_color=SURFACE, marker_line_width=1, text=list(tips[~keep]), **hover)
     mp.add_choropleth(
         locations=s["State"][keep], z=zv_all[keep], zmin=zr[0], zmax=zr[1], locationmode="USA-states", colorscale=cs,
@@ -192,7 +192,7 @@ def _map(metric, state, min_n):
                       textposition="middle right",
                       textfont=dict(**STATE_LABEL_FONT, color=[INK if c in full else rgba(INK, 0.3) for c in out]),
                       hoverinfo="skip", showlegend=False)
-    mp.update_geos(scope="usa", bgcolor="rgba(0,0,0,0)", showlakes=False, landcolor="#EEF0F3",
+    mp.update_geos(scope="usa", bgcolor="rgba(0,0,0,0)", showlakes=False, landcolor=LINE_SOFT,
                    subunitcolor=SURFACE, showframe=False)
     mp.update_layout(margin=dict(l=0, r=0, t=0, b=0), dragmode=False)
 

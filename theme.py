@@ -26,6 +26,7 @@ SURFACE = "#FFFFFF"      # cards
 PAGE = "#F6F7F9"         # page ground
 SUBTLE = "#F1F3F6"       # hover wash, segmented-control track
 LINE = "#E6E8EC"         # card borders
+LINE_SOFT = "#EEF0F3"    # hairlines inside cards, map land
 INK = "#0E1116"          # primary text, "Total" series, reference marks
 TEXT = INK
 TEXT_2 = "#4A5261"       # secondary text
@@ -66,12 +67,58 @@ RISK_SCALE = [
 MONEY_SCALE = [[0, "#F1F3F6"], [0.35, "#C9CFD9"], [0.7, "#8A93A3"], [1, "#3B4250"]]
 COUNT_SCALE = [[0, "#EEF1FB"], [0.35, "#B9C5EE"], [0.7, "#6F86D6"], [1, "#2A3F8F"]]
 LOSS_SCALE = [[0, "#FDEEF2"], [0.4, "#F8BFCC"], [0.75, "#EC5F82"], [1, "#8E1F3F"]]
+# Ordered guarantee bands (≥ 90% … ≤ 50%): one hue, lightest step still clears 2:1 on white
+GUAR_RAMP = ["#9DB0EC", "#7F95E2", "#617BD6", "#4763C7", "#3550A8", "#253C82"]
+MAP_FADE = 0.8  # map states left out or not selected: their colour blended 80% toward the surface
 
 BOOM = (2004.5, 2008.5)                  # FY2005–08 on a fiscal-year axis
 BOOM_FILL = "rgba(14,17,22,0.035)"       # ink wash, never red
 
 FONT = "Geist, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif"
 MONO = "'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+
+# ---- dark mode ----------------------------------------------------------------
+# Every colour keeps its meaning but gets its own dark step (not an automatic flip), validated
+# against the dark card SURFACE_DARK with the dataviz palette validator: categorical slots and
+# SAFE/RISK pass lightness band, CVD separation (SAFE/RISK ΔE 8.3) and 3:1 contrast; ramps pass
+# the ordinal checks; scale tops keep white labels ≥ 3.8:1. Sequential scales flip their anchor
+# (low = dark, high = lighter). Figures are built with the light tokens only: assets/theme.js
+# swaps each colour through this map in the browser, so page code never knows the theme.
+# style.css mirrors these values under :root[data-theme="dark"].
+SURFACE_DARK = "#161A20"
+DARK_TOKENS = {
+    PAGE: "#0D1014", SURFACE: SURFACE_DARK, SUBTLE: "#1D2229", LINE: "#272D36", LINE_SOFT: "#20252C",
+    GRID: "#2B313A", AXIS: "#3A414C",
+    INK: "#E8EAEE", TEXT_2: "#B4BBC6", MUTED: "#8F98A5",
+    SAFE: "#18958D", SAFE_SOFT: "#1B3F3B",
+    RISK: "#E8507A", RISK_SOFT: "#4A2330", RISK_MID: "#9C4560", RISK_INK: "#F28DA8",
+    MONEY: "#8A93A3", MONEY_SOFT: "#3F4652", NEUTRAL: "#6E7787",
+    COUNT: "#4563C6", AMBER: "#CC820A", VIOLET: "#7951BC", SEA: "#2A9D8F",
+    **dict(zip(GUAR_RAMP, ["#3A4F9A", "#5065AC", "#667ABD", "#7D90CF", "#93A5E0", "#A9BBF2"])),
+}
+RISK_SCALE_DARK = [
+    [0.0, "#11837B"], [0.25, "#176A62"], [0.44, "#234943"],
+    [0.5, "#353B45"],
+    [0.56, "#55313D"], [0.75, "#9A3A58"], [1.0, "#C8406A"],
+]
+MONEY_SCALE_DARK = [[0, "#1C2128"], [0.35, "#323944"], [0.7, "#535C6B"], [1, "#7A8494"]]
+COUNT_SCALE_DARK = [[0, "#1A2033"], [0.35, "#263770"], [0.7, "#3A53AE"], [1, "#5875DA"]]
+LOSS_SCALE_DARK = [[0, "#22161B"], [0.4, "#4A2431"], [0.75, "#8E3655"], [1, "#C8406A"]]
+SCALE_PAIRS = [(RISK_SCALE, RISK_SCALE_DARK), (COUNT_SCALE, COUNT_SCALE_DARK),
+               (MONEY_SCALE, MONEY_SCALE_DARK), (LOSS_SCALE, LOSS_SCALE_DARK)]
+
+
+def dark_spec():
+    """The light → dark colour map that assets/theme.js applies to every figure in dark mode."""
+    def faded(scale, toward):
+        return [[p, mix(c, toward, MAP_FADE)] for p, c in scale]
+    return {
+        "tokens": {k.upper(): v for k, v in DARK_TOKENS.items()},
+        # the first pair is the risk scale: single colours sampled from it (risk_colors) are re-sampled
+        "scales": [{"light": lt, "dark": dk} for lt, dk in SCALE_PAIRS]
+                  + [{"light": faded(lt, SURFACE), "dark": faded(dk, SURFACE_DARK)} for lt, dk in SCALE_PAIRS],
+    }
+
 
 pio.templates["sba"] = go.layout.Template(
     layout=dict(

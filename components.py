@@ -6,7 +6,7 @@ from urllib.parse import quote
 import numpy as np
 from dash import dcc, html
 
-from theme import GRAPH_CONFIG, INK, RISK
+from theme import GRAPH_CONFIG, RISK
 
 
 def money(v: float) -> str:
@@ -80,7 +80,9 @@ def spark(values, color=RISK, kind="line"):
                 f"<path d='{d}' fill='none' stroke='{color}' stroke-width='1.8' vector-effect='non-scaling-stroke' "
                 f"stroke-linejoin='round' stroke-linecap='round'/>")
     svg = f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {w} {h}' preserveAspectRatio='none'>{body}</svg>"
-    return html.Img(src="data:image/svg+xml;utf8," + quote(svg, safe=""), className="spark", alt="")
+    # grey bar sparks are context: style.css dims them in dark mode (an image can't read CSS colours)
+    return html.Img(src="data:image/svg+xml;utf8," + quote(svg, safe=""),
+                    className="spark spark-bars" if kind == "bars" else "spark", alt="")
 
 
 # ---- cards ------------------------------------------------------------------------
@@ -102,7 +104,7 @@ def chart_card(gid, title, subtitle=None, height=360, controls=None, className="
             dcc.Loading(
                 # responsive: Plotly redraws whenever the card resizes (window or layout change)
                 dcc.Graph(id=gid, config=GRAPH_CONFIG, responsive=True, style={"height": f"{height}px"}),
-                type="dot", color=INK, delay_show=250,
+                type="dot", color="var(--ink)", delay_show=250,  # CSS variable: follows the theme
                 overlay_style={"visibility": "visible", "opacity": 0.45},
             ),
             html.P(note, className="card-note") if note else None,

@@ -6,10 +6,9 @@ from dash import Input, Output, callback, html
 import data as D
 from charts import risk_bars, risk_heatmap
 from components import chart_card, insight, kpi, legend_keys, money, page_header, pct, section
-from theme import INK, MUTED, OUTCOME_COLORS, RISK, SURFACE, TEXT, empty_fig, rgba
+from theme import GUAR_RAMP, INK, MUTED, OUTCOME_COLORS, RISK, SURFACE, TEXT, empty_fig, rgba
 
 # ordinal ramp for guarantee bands (identity of an ordered category, not risk)
-GUAR_RAMP = ["#9DB0EC", "#7F95E2", "#617BD6", "#4763C7", "#3550A8", "#253C82"]
 
 # The loss-severity histogram ("When a loan failed, a median 61% of it was lost…") is hidden for now.
 # Set this to True to show it again: it gets its own full-width row under the four main charts.

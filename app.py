@@ -3,10 +3,12 @@
 Run:  python app.py   then open http://127.0.0.1:8050
 Design rules (colours, chart style, components) live in DESIGN.md.
 """
+import json
+
 from dash import Dash, Input, Output, dcc, html
 
 import data as D
-import theme  # noqa: F401  (registers the Plotly template)
+import theme  # registers the Plotly template; dark_spec() feeds assets/theme.js
 from pages import borrowers, explorer, geography, lenders, loans, overview, risk
 
 # Set to True to show the Risk explorer tab again (hidden for now).
@@ -31,6 +33,32 @@ app = Dash(
 )
 server = app.server
 
+# The dark colour map from theme.py for assets/theme.js, and the saved theme applied before first paint
+# (so a dark choice never flashes light). Light is the default when nothing is saved.
+_THEME_BOOT = (
+    "window.SBA_THEME=" + json.dumps(theme.dark_spec()).replace("</", "<\\/") + ";"
+    "try{if(localStorage.getItem('sba-theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}"
+    "catch(e){}"
+)
+app.index_string = """<!DOCTYPE html>
+<html lang="en">
+<head>
+{%metas%}
+<title>{%title%}</title>
+{%favicon%}
+<script>""" + _THEME_BOOT + """</script>
+{%css%}
+</head>
+<body>
+{%app_entry%}
+<footer>
+{%config%}
+{%scripts%}
+{%renderer%}
+</footer>
+</body>
+</html>"""
+
 
 def _nav_id(path):
     return "nav-" + (path.strip("/") or "overview")
@@ -48,6 +76,13 @@ def topbar():
                 html.Span([html.B(f"{D.N_ALL:,}"), f" loans with a known outcome · FY{D.YEAR_MIN}–{D.YEAR_MAX}"])]),
             html.Span(className="pill", children=[
                 html.Span(className="live-dot"), html.Span(["All-loan charge-off rate ", html.B(f"{D.BASE_RATE:.1%}")])]),
+            # Light | Dark switch: assets/theme.js handles the clicks and remembers the choice
+            html.Div(className="theme-toggle", role="group", **{"aria-label": "Colour theme"}, children=[
+                html.Button("Light", id="theme-light", className="theme-opt theme-opt-light", type="button",
+                            **{"data-theme-set": "light", "aria-pressed": "true"}),
+                html.Button("Dark", id="theme-dark", className="theme-opt theme-opt-dark", type="button",
+                            **{"data-theme-set": "dark", "aria-pressed": "false"}),
+            ]),
         ]),
     ]))
 

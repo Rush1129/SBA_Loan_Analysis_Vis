@@ -89,7 +89,8 @@
       var name = String(pt.label).split(" · ")[0].toLowerCase();
       h.center = i;
       h.centerText = anns[i].text;
-      redraw = setCenter(gd, i, "<b>" + (share * 100).toFixed(1) + "%</b><br><span style='font-size:12px;color:#646B78'>" +
+      var muted = getComputedStyle(document.documentElement).getPropertyValue("--muted").trim() || "#646B78";
+      redraw = setCenter(gd, i, "<b>" + (share * 100).toFixed(1) + "%</b><br><span style='font-size:12px;color:" + muted + "'>" +
         Number(pt.value).toLocaleString("en-US") + " " + name + "</span>");
       break;
     }
