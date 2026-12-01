@@ -50,7 +50,7 @@ def layout():
         ]),
         html.Div(id="geo-kpis", className="kpi-row"),
         html.Div(className="grid grid-3", children=[
-            chart_card("geo-map", "…", "The selected state is outlined in black and the others fade · click a state to "
+            chart_card("geo-map", "…", "The selected state keeps its colour and the others fade · click a state to "
                                        "select it, click it again to clear", height=430, className="span-2",
                        controls=seg("geo-map-metric", [
                            {"label": "Risk", "value": "rate"}, {"label": "Loans", "value": "n"},
@@ -166,10 +166,7 @@ def _map(metric, state, min_n):
     mp.add_choropleth(
         locations=s["State"][keep], z=zv_all[keep], zmin=zr[0], zmax=zr[1], locationmode="USA-states", colorscale=cs,
         marker_line_color=SURFACE, marker_line_width=1, text=list(tips[keep]), colorbar=cb, **hover)
-    if state:
-        mp.add_choropleth(locations=[state], z=[0], locationmode="USA-states", showscale=False,
-                          colorscale=[[0, "rgba(0,0,0,0)"], [1, "rgba(0,0,0,0)"]],
-                          marker_line_color=INK, marker_line_width=2.6, hoverinfo="skip")
+    # No outline on the selected state: it is the only one left in full colour while the rest fade.
     # state codes on every state (white on dark fills, ink on light); full names are in the hover label
     zv = np.asarray(z, dtype=float)
     if metric == "rate":
@@ -223,8 +220,10 @@ def _rank(ok, min_n):
     rk = go.Figure(go.Bar(
         x=dev, y=sel["name"], orientation="h", marker=dict(color=risk_colors(sel["rate"], NATIONAL), cornerradius=4),
         text=[f"{v:.0%}" for v in sel["rate"]], textposition="outside", textfont=dict(color=TEXT_2, size=11),
-        cliponaxis=False, customdata=np.stack([sel["rate"], sel["n"]], axis=-1),
-        hovertemplate="<b>%{y}</b><br>%{customdata[0]:.1%} charged off (%{x:+.1f} pts)<br>%{customdata[1]:,} loans<extra></extra>",
+        # the signed gap is formatted here: Plotly's hover formatting drops the "+" flag
+        cliponaxis=False, customdata=list(zip(sel["rate"], sel["n"], [f"{v:+.1f}" for v in dev])),
+        hovertemplate="<b>%{y}</b><br>%{customdata[0]:.1%} charged off (%{customdata[2]} pts)"
+                      "<br>%{customdata[1]:,} loans<extra></extra>",
     ))
     rk.add_vline(x=0, line=dict(color=TEXT_2, width=1))
     span = max(abs(dev).max(), 1) * 1.35
@@ -293,7 +292,7 @@ def _amounts(d, state, name, min_n):
                                                                                  size=11))
     fig.update_layout(showlegend=False, hovermode="x unified", margin=dict(l=10, r=10, t=14, b=10))
     ticks = [5e3, 1e4, 2.5e4, 5e4, 1e5, 2.5e5, 5e5, 1e6, 2.5e6, 5e6]
-    fig.update_xaxes(type="log", title_text="Loan amount (disbursed)", tickvals=ticks,
+    fig.update_xaxes(type="log", title_text="Loan amount (disbursed)", tickvals=ticks, hoverformat="$.3s",
                      ticktext=["$5k", "$10k", "$25k", "$50k", "$100k", "$250k", "$500k", "$1M", "$2.5M", "$5M"])
     fig.update_yaxes(tickformat=".0%", title_text="Share of loans", rangemode="tozero")
     a, b = meds[name], meds[b_name]

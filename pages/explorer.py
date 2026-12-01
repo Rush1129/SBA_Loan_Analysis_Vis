@@ -1,5 +1,4 @@
 """Data Explorer — server-side paged table, summary statistics and CSV download."""
-import pandas as pd
 from dash import Input, Output, State, callback, dash_table, dcc, html
 
 import data as D
@@ -12,22 +11,6 @@ DEFAULT_COLS = ["Name", "City", "State", "Bank", "Industry", "ApprovalFY", "Disb
                 "Outcome", "ChgOffPrinGr", "MonthsToCO"]
 NUMERIC = ["DisbursementGross", "GrAppv", "SBA_Appv", "GuarPct", "Term", "NoEmp", "CreateJob", "RetainedJob",
            "ChgOffPrinGr", "MonthsToCO"]
-_MISSING = None
-
-
-def _missing():
-    global _MISSING
-    if _MISSING is None:
-        rows, miss = D.missing_summary()
-        _MISSING = pd.DataFrame({"Column": list(miss), "Missing": list(miss.values())})
-        _MISSING["Share"] = (_MISSING["Missing"] / rows).map(lambda v: f"{v:.1%}")
-        _MISSING["Missing"] = _MISSING["Missing"].map("{:,}".format)
-        _MISSING["Note"] = _MISSING["Column"].map({
-            "ChgOffDate": "Expected — only charged-off loans have a charge-off date",
-            "SBA_Appv": "Imputed from GrAppv × median guarantee share",
-            "SBA_AppvPct": "Imputed with the median",
-        }).fillna("")
-    return _MISSING
 
 
 def layout():
@@ -67,16 +50,11 @@ def layout():
                 ],
             ),
         ]),
-        html.Div(className="grid grid-2", children=[
+        html.Div(className="grid grid-1", children=[
             html.Div(className="card", children=[
                 html.Div(className="card-head", children=[html.Div([html.H3("Summary statistics"),
                                                                     html.P("Numeric columns for the selection")])]),
                 html.Div(id="dx-stats"),
-            ]),
-            html.Div(className="card", children=[
-                html.Div(className="card-head", children=[html.Div([html.H3("Data quality"),
-                                                                    html.P("Missing values in cleaned_SBA.csv")])]),
-                html.Div(id="dx-quality"),
             ]),
         ]),
     ])
@@ -104,13 +82,13 @@ def _mini_table(df):
         style_cell={"backgroundColor": "#FFFFFF", "color": INK, "border": "none", "borderBottom": "1px solid #EEF0F3",
                     "fontFamily": FONT, "fontSize": 12.5, "padding": "7px 10px",
                     "textAlign": "right", "fontVariantNumeric": "tabular-nums", "whiteSpace": "normal"},
-        style_cell_conditional=[{"if": {"column_id": c}, "textAlign": "left"} for c in ("Column", "Note")],
+        style_cell_conditional=[{"if": {"column_id": "Column"}, "textAlign": "left"}],
     )
 
 
 @callback(
     Output("dx-table", "data"), Output("dx-table", "columns"), Output("dx-table", "page_count"),
-    Output("dx-kpis", "children"), Output("dx-stats", "children"), Output("dx-quality", "children"),
+    Output("dx-kpis", "children"), Output("dx-stats", "children"),
     Input("filters", "data"), Input("dx-search", "value"), Input("dx-outcome", "value"),
     Input("dx-cols", "value"), Input("dx-table", "page_current"), Input("dx-table", "sort_by"),
 )
@@ -147,7 +125,7 @@ def update(filters, search, outcome, cols, page, sort_by):
         stats = _mini_table(st)
     else:
         stats = html.P("No rows.", className="muted")
-    return view.to_dict("records"), columns, max(1, -(-n // PAGE_SIZE)), kpis, stats, _mini_table(_missing())
+    return view.to_dict("records"), columns, max(1, -(-n // PAGE_SIZE)), kpis, stats
 
 
 @callback(

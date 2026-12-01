@@ -100,7 +100,8 @@ def chart_card(gid, title, subtitle=None, height=360, controls=None, className="
                 ],
             ),
             dcc.Loading(
-                dcc.Graph(id=gid, config=GRAPH_CONFIG, style={"height": f"{height}px"}),
+                # responsive: Plotly redraws whenever the card resizes (window or layout change)
+                dcc.Graph(id=gid, config=GRAPH_CONFIG, responsive=True, style={"height": f"{height}px"}),
                 type="dot", color=INK, delay_show=250,
                 overlay_style={"visibility": "visible", "opacity": 0.45},
             ),
