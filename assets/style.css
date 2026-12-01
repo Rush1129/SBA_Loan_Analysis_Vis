@@ -141,7 +141,7 @@ a { color: inherit; }
   border-color: var(--line-strong) !important; min-height: 38px; }
 .mini-dd { width: 100px; }
 .mid-dd { width: 240px; }
-.cols-dd { flex: 1 1 320px; min-width: 260px; }
+.cols-dd { flex: 1 1 320px; min-width: min(260px, 100%); }
 .slider { padding: 0 2px; }
 .dash-range-slider-inputs, .dash-range-slider-input { display: none !important; }
 
@@ -219,7 +219,12 @@ a { color: inherit; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px 14px; min-width: 0; }
 /* Cards side by side share their rows (header · chart · note), so titles, charts and notes line up
    across a grid row however long each card's text is. Other grid children span the same rows. */
-.grid > .card { display: grid; grid-template-rows: subgrid; grid-row: span 3; row-gap: 0; }
+.grid > .card { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; grid-row: span 3; row-gap: 0; }
+/* Charts follow their card's width both ways. Grid items default to min-width: auto, so without this
+   a graph drawn at a wide size props its card open and never shrinks back when the window narrows. */
+.card > *, .stack > * { min-width: 0; }
+.card .dash-graph, .card .js-plotly-plot { width: 100%; max-width: 100%; }
+.card .js-plotly-plot .svg-container { max-width: 100%; }
 .grid > :not(.card) { grid-row: span 3; }
 .card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px 16px; padding-bottom: 12px; }
 /* the title takes the full width in narrow cards; the colour key then drops below the subtitle */
@@ -299,6 +304,20 @@ a { color: inherit; }
 .sba-tip-rows span:nth-child(even) { text-align: right; color: var(--ink); font-weight: 500; font-variant-numeric: tabular-nums; }
 .sba-tip-rows .hl { color: var(--ink); font-weight: 700; }
 .sba-tip-note { margin-top: 7px; padding: 4px 6px; border-radius: 6px; background: rgba(14, 17, 22, 0.05); font-size: 10.5px; color: var(--ink-2); }
+/* the same card for every other chart: hover.js rebuilds Plotly's label text into it, so Plotly's
+   own label is hidden (kept in the layout, not display:none, so touch hovers can anchor to it) */
+.js-plotly-plot .hoverlayer > .hovertext, .js-plotly-plot .hoverlayer > .legend { visibility: hidden !important; }
+.sba-tip.sba-tip-auto { width: auto; min-width: 168px; max-width: min(300px, calc(100vw - 16px)); }
+.sba-tip-title { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.sba-tip-title b { font-weight: 600; }
+.sba-tip-rows-only { margin-top: 0; padding-top: 0; border-top: 0; }
+.sba-tip-key, .sba-tip-wide { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.sba-tip-wide { grid-column: 1 / -1; }
+/* rows mix label/value pairs with full-width lines, so values go by class, not by nth-child */
+.sba-tip-auto .sba-tip-rows span:nth-child(n) { text-align: left; color: inherit; font-weight: inherit; }
+.sba-tip-auto .sba-tip-rows span.sba-tip-val { text-align: right; color: var(--ink); font-weight: 500;
+  font-variant-numeric: tabular-nums; }
+.sba-tip-rows b { color: var(--ink); font-weight: 700; }
 
 /* ---------- risk explorer ---------- */
 .risk-layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 16px; align-items: start; }
@@ -354,11 +373,27 @@ a { color: inherit; }
   .risk-layout, .grid-gauge { grid-template-columns: minmax(0, 1fr); }
   .profile-panel { position: relative; top: 0; }
 }
+@media (max-width: 900px) {
+  .grid-2 { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 760px) {
-  .grid-2, .kpi-row, .kpi-row-4, .kpi-row-6 { grid-template-columns: minmax(0, 1fr); }
+  .kpi-row, .kpi-row-4, .kpi-row-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .page { padding: 20px 0 40px; }
   .page-header h1 { font-size: 24px; }
   .nav-divider { display: none; }
   .tabs { position: relative; }
-  #dm-map .scatterlayer { display: none; }  /* state codes crowd a phone-width map; names stay on hover */
+  .card { padding: 16px 16px 10px; }
+  .filter-bar { padding: 12px 14px; }
+  .filter-bar .field, .filter-bar .grow { flex: 1 1 100%; }
+  .mid-dd, .mini-dd { width: 100%; }
+  .search { flex: 1 1 100%; }
+  .kpi-value { font-size: 24px; }
+  #geo-map { height: 300px !important; }  /* the USA shape is wide: a tall box at phone width is mostly empty */
+  #dm-map .scatterlayer, #geo-map .scatterlayer { display: none; }  /* state codes crowd a phone-width map; names stay on hover */
+}
+@media (max-width: 480px) {
+  .kpi-row, .kpi-row-4, .kpi-row-6 { grid-template-columns: minmax(0, 1fr); }
+  .nav-link { padding: 0 9px; font-size: 13px; }
+  .nav-link:first-child { margin-left: -9px; }
+  .seg .dash-options-list-option { padding: 6px 10px; }
 }

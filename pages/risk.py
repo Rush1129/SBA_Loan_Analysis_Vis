@@ -79,7 +79,8 @@ def layout():
                     html.Div(className="card", children=[
                         html.Div(className="card-head", children=[html.Div([html.H3("Risk meter"),
                                                                             html.P("Profile charge-off rate · grey tick = all-loan average")])]),
-                        dcc.Graph(id="rk-gauge", config={"displayModeBar": False}, style={"height": "230px"}),
+                        dcc.Graph(id="rk-gauge", config={"displayModeBar": False}, responsive=True,
+                                  style={"height": "230px"}),
                     ]),
                     html.Div(id="rk-summary", className="summary-card"),
                 ]),

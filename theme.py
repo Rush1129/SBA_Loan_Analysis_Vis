@@ -80,8 +80,10 @@ pio.templates["sba"] = go.layout.Template(
         plot_bgcolor="rgba(0,0,0,0)",
         colorway=[SAFE, RISK, COUNT, AMBER, VIOLET, SEA],
         margin=dict(l=10, r=16, t=12, b=10),
-        hoverlabel=dict(bgcolor=INK, bordercolor=INK, align="left",
-                        font=dict(family=FONT, color="#FFFFFF", size=12)),
+        # Plotly's label is hidden (style.css) and re-drawn as the white tooltip card by hover.js.
+        # No bgcolor here on purpose: Plotly then paints each label in its point's own colour,
+        # which hover.js reads for the card's colour dot.
+        hoverlabel=dict(align="left", font=dict(family=FONT, size=12)),
         legend=dict(orientation="h", yanchor="bottom", y=1.0, xanchor="left", x=0, traceorder="normal",
                     bgcolor="rgba(0,0,0,0)", font=dict(color=TEXT_2, size=12)),
         xaxis=dict(showgrid=False, gridcolor=GRID, griddash="3px,3px", showline=True, linecolor=AXIS,
