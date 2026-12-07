@@ -97,13 +97,25 @@ def tabs():
                     children=html.Div(className="topbar-inner nav", children=links))
 
 
+def site_footer():
+    """Credit (left) and data source (right) under every page; stacks on narrow screens."""
+    def ext(label, href):
+        return html.A(label, href=href, target="_blank", rel="noopener noreferrer")
+
+    return html.Footer(className="site-footer", children=[
+        html.Span(["Made by ", ext("Rushikesh Vekaria", "https://github.com/Rush1129")]),
+        html.Span(["Data: ", ext("Should This Loan be Approved or Denied? (Kaggle)",
+                                 "https://www.kaggle.com/datasets/mirbektoktogaraev/should-this-loan-be-approved-or-denied")]),
+    ])
+
+
 app.layout = html.Div(className="app", children=[
     dcc.Location(id="url"),
     # Pages read their data through this store; it always holds the full dataset (no global filters).
     dcc.Store(id="filters", data=D.DEFAULT_FILTERS),
     topbar(),
     tabs(),
-    html.Div(id="shell", className="shell", children=[html.Main(id="page", className="page")]),
+    html.Div(id="shell", className="shell", children=[html.Main(id="page", className="page"), site_footer()]),
 ])
 
 
